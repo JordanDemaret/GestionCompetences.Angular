@@ -7,6 +7,11 @@
     Enregistrer les modifications
 </p-button>
 
+<p-button (click)="modePDF=true" severity="contrast" >
+    Générer un pdf
+</p-button>
+
+
 @if (message()) {
     <div>
         <p-message [closable]="true" (onClose)="this.message.set(null)">{{message()}}</p-message>
@@ -18,11 +23,6 @@
         <p-message severity="error" [closable]="true" (onClose)="this.errorMessage.set(null)">{{errorMessage()}}</p-message>
     </div>
 }
-
-
-<p-button (click)="modePDF=true" severity="contrast" >
-    Générer un pdf
-</p-button>
 
 
 <app-filter-competence
