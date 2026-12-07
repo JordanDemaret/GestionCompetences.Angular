@@ -1,19 +1,61 @@
 <form [formGroup]="form">
 
     <div>
-        <label for="Titre">Titre</label>
+        
+        <label for="Titre">Titre </label>
         <input pInputText id="Titre" formControlName="titre">
+
+        @if(Titre.touched && Titre.invalid){
+            @if(Titre.hasError('required')){
+                <p class="errorText">Le titre est requis.</p>
+            }
+            @else {
+                <p class="errorText">Le titre doit faire moins de 200 caractères.</p>
+            }
+        }
+
     </div>
 
      <div>
-        <label for="desc">Description</label>
+        <label for="desc">Description </label>
         <input pInputText id="desc" formControlName="description">
+        @if(Description.touched && Description.invalid){
+            <p class="errorText">La description doit faire moins de 400 caractères.</p>
+        }
     </div>
 
     <div>
-        <label for="name">Nom</label>
+        <label for="name">Nom </label>
         <input pInputText formControlName="nameFile" id="name"> .pdf
+        @if(NameFile.touched && NameFile.invalid){
+            @if(NameFile.hasError('required')){
+                <p class="errorText">Le nom est requis.</p>
+            }
+            @else {
+                <p class="errorText">Le nom doit faire moins de 200 caractères.</p>
+            }
+        }
     </div>
+
+
+    <div>
+      
+        <label>Catégories à inclure </label>
+
+        <p-multiSelect
+            formControlName="categories"
+        
+            [options]="categoriesDisponibles()"
+            defaultLabel="Toutes les catégories"
+            display="chip"
+            />  
+        
+        @if(CategoriesSelected.touched && CategoriesSelected.invalid){
+            <p class="errorText">Il doit y avoir au moins une catégorie sélectionnée.</p>
+        }
+
+    </div>
+    
 
 
     <div>

@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { jsPDF } from "jspdf";
 import autoTable from 'jspdf-autotable';
 import { ButtonModule } from 'primeng/button';
@@ -7,9 +7,10 @@ import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 import { AuthService } from '../../../../core/services/auth.service';
 import { RowInput } from 'jspdf-autotable';
+import { MultiSelect } from 'primeng/multiselect';
 
 @Component({
-  imports: [ButtonModule, ReactiveFormsModule, InputText],
+  imports: [ButtonModule, ReactiveFormsModule, InputText, MultiSelect],
   selector: 'app-pdf-competence',
   styleUrl: './pdf-competence.css',
   templateUrl: './pdf-competence.html',
@@ -24,7 +25,18 @@ export class PdfCompetence {
   readonly form = inject(FormBuilder).group({
     titre : ["", [Validators.required, Validators.maxLength(200)]],
     description : ["", [Validators.maxLength(400)]],
-    nameFile : ["", [Validators.required, Validators.maxLength(200)]]
+    nameFile : ["", [Validators.required, Validators.maxLength(200)]],
+    categories: [[] as string[], [Validators.required]],
+  });
+
+  readonly categoriesDisponibles = computed(() => {
+    const set = new Set<string>();
+    for (const c of this.competencesListe()) {
+      if (c.visibilite === VisibiliteEnum.Public) {
+        set.add(c.categorieNom?.trim() || 'Sans étiquette');
+      }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'fr'));
   });
 
 
@@ -51,8 +63,15 @@ export class PdfCompetence {
       doc.text(this.form.controls['description'].value ?? "", 14, 27, { maxWidth: pageWidth - 28 });
 
 
-
-      const visibles = this.competencesListe().filter((c) => c.visibilite === VisibiliteEnum.Public);
+      const selectedCategories = this.form.controls['categories'].value ?? [];
+      const visibles = this.competencesListe()
+                      .filter((c) => c.visibilite === VisibiliteEnum.Public)
+                      .filter(c => {
+                          if (selectedCategories.length === 0) 
+                            return true;
+                          const cat = c.categorieNom?.trim() || 'Sans étiquette';
+                          return selectedCategories.includes(cat);}
+                      );
 
       const groupes = new Map<string, CompetenceModel[]>();
       for (const item of visibles) {
@@ -130,5 +149,22 @@ export class PdfCompetence {
 
   onCancel(){
     this.end.emit()
+  }
+
+  get CategoriesSelected() {
+    return this.form.controls['categories']
+  }
+
+
+  get Titre() {
+    return this.form.controls['titre']
+  }
+
+  get Description() {
+    return this.form.controls['description']
+  }
+
+  get NameFile() {
+    return this.form.controls['nameFile']
   }
 }
