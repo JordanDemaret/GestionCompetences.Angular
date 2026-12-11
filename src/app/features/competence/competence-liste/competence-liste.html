@@ -7,6 +7,11 @@
     Enregistrer les modifications
 </p-button>
 
+<p-button (click)="modePDF=true" severity="contrast" >
+    Générer un pdf
+</p-button>
+
+
 @if (message()) {
     <div>
         <p-message [closable]="true" (onClose)="this.message.set(null)">{{message()}}</p-message>
@@ -151,4 +156,18 @@
             Non
         </p-button>
     </div>
+</p-dialog>
+
+<p-dialog
+    [(visible)]="modePDF"
+    header="Mode pdf"
+    [modal]="true"
+    [dismissableMask]="true"
+    [draggable]="false"
+    
+    [style]="{ width: '30vw', height : '48vw'  }">
+    <app-pdf-competence
+        [competencesListe]="competenceList()"
+        (end)="modePDF= false"
+    ></app-pdf-competence>
 </p-dialog>
